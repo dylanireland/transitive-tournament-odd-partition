@@ -2,7 +2,7 @@
 
 By Dylan Ireland, December 2026. Not peer reviewed. Corrections are welcome: please open an issue.
 
-<!-- paper: add the Hexagon link here -->
+The paper is on Hexagon: [hexagon:2612.07618](https://hexagonmath.org/2612.07618).
 
 This repository has a paper, [paper.tex](paper.tex), that answers a question of A. Sali, G. Simonyi and G. Tardos about
 complete graphs [1], and two programs that check the answer. This page explains the question with teams and rankings.
