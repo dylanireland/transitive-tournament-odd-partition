@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Partitioning transitive tournaments of odd order into three shifted copies of a digraph"
+type: software
+authors:
+  - family-names: Ireland
+    given-names: Dylan
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+abstract: >-
+  Sali, Simonyi and Tardos asked for partitions of the edges of the complete graph on 0, ..., n-1 into three graphs
+  such that the shift x -> x+1 (mod n) maps the first graph to the second and the second to the third, and such that
+  the edges can be directed to a transitive tournament with the same property. They conjectured that this is
+  impossible for odd n. This repository has a paper that gives such partitions for every odd multiple n >= 141 of 3,
+  with a proof that can be checked by hand, a data file, and two programs that confirm the result. Not peer reviewed.
+  The programs are under the MIT License. The paper, the data and the text are under the Creative Commons Attribution
+  4.0 International License (CC BY 4.0).
+keywords:
+  - transitive tournament
+  - isomorphic decomposition
+  - cyclic shift
+  - orientation
+  - linear order

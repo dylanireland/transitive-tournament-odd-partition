@@ -1,0 +1,35 @@
+{
+  "about": "Linear orders of the vertices 0, 1, ..., n-1 for n = 141 + 6i (i = 0, 1, 2, ...) and partitions of the edges of the complete graph K_n into three parts F_0, F_1, F_2 such that the shift x -> x+1 (mod n) maps F_0 to F_1 and F_1 to F_2 and keeps the directions of all edges of F_0 and F_1, where every edge points to the later vertex of the order. The format is explained in paper.tex, Section 3, and below.",
+  "n": "141 + 6i",
+  "arcs": "The vertices 0 < P < Q < T with P = 33 + 3i, Q = 48 + 3i, T = 84 + 3i cut the cycle 0, 1, ..., n-1 into four arcs. A: the vertices between 0 and P. B: between P and Q. C: between Q and T. D: between T and n.",
+  "word_S": {
+    "meaning": "One letter for every vertex, from the first vertex of the order to the last one. The word is 0 X A^(3i) Y Q Z P D^(3i) U T. The letters A stand for 1, 2, 3, ... in this order, the letters C for Q+1, Q+2, ..., the letters B for Q-1, Q-2, ..., the letters D for n-1, n-2, ...",
+    "X": "ADDAADDAAADDADADAAAAADADDAAADDAADDD",
+    "Y": "ADDADDDADDDDDD",
+    "Z": "ADCBADBDCCBDBDCCCBBACBADCBDCACACCCBCBDBACACCDBBACACBD",
+    "U": "CCCDDCCDDDCCDCDDDDDCDCDCCDDDCCDDCCD"
+  },
+  "word_w": {
+    "meaning": "The word w is V R^(3i) W. For t = 1, ..., (n-1)/2 let L(t) be the number of letters L among the first t-1 letters of w. The edge {x, x+t} (mod n) belongs to F_j with j = x + L(t) mod 3.",
+    "V": "RLLRRLLRRRLLRLRLRRRRRLRLLRRRLLRRLLL",
+    "W": "RLLRLLLRLLLLLLRLRLLLLRRLLRRLRRLRRL"
+  },
+  "example_141": {
+    "meaning": "The case i = 0 written out. order: the 141 vertices from the first to the last one. defining_sequence: the part that contains the edge {0, t}, for t = 1, ..., 70. same_direction_edges: the 14 pairs {x, y} of Table 1 in the paper.",
+    "order": [
+      0, 1, 140, 139, 2, 3, 138, 137, 4, 5, 6, 136, 135, 7, 134, 8, 133, 9, 10, 11,
+      12, 13, 132, 14, 131, 130, 15, 16, 17, 129, 128, 18, 19, 127, 126, 125, 20, 124, 123, 21,
+      122, 121, 120, 22, 119, 118, 117, 116, 115, 114, 48, 23, 113, 49, 47, 24, 112, 46, 111, 50,
+      51, 45, 110, 44, 109, 52, 53, 54, 43, 42, 25, 55, 41, 26, 108, 56, 40, 107, 57, 27,
+      58, 28, 59, 60, 61, 39, 62, 38, 106, 37, 29, 63, 30, 64, 65, 105, 36, 35, 31, 66,
+      32, 67, 34, 104, 33, 68, 69, 70, 103, 102, 71, 72, 101, 100, 99, 73, 74, 98, 75, 97,
+      96, 95, 94, 93, 76, 92, 77, 91, 78, 79, 90, 89, 88, 80, 81, 87, 86, 82, 83, 85,
+      84
+    ],
+    "defining_sequence": "0012220111120011222222001222201112011200120012012001120122201112220001",
+    "same_direction_edges": [
+      [24, 50], [24, 51], [24, 52], [24, 53], [26, 56], [28, 59], [28, 60], [28, 61], [30, 64],
+      [42, 108], [41, 108], [38, 106], [35, 104], [34, 104]
+    ]
+  }
+}

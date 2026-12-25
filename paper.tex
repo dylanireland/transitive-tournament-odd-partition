@@ -1,0 +1,485 @@
+% Partitioning transitive tournaments of odd order into three shifted copies of a digraph. Dylan Ireland, December 2026.
+% One file, the references are at the end. Compile with pdflatex, two runs.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Partitioning transitive tournaments of odd order into three shifted copies of a digraph}, pdfauthor={Dylan Ireland}}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.1in}
+\calclayout
+\raggedbottom
+\emergencystretch=1em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}{Conjecture}
+
+\newcommand{\word}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\dF}{\vec F}
+
+\title[Transitive tournaments of odd order in three shifted copies]{Partitioning transitive tournaments of odd order\\ into three shifted copies of a digraph}
+\author{Dylan Ireland}
+\date{December 2026}
+\subjclass[2020]{05C20, 05C51, 06A05}
+\keywords{transitive tournament, isomorphic decomposition, cyclic shift, orientation, linear order}
+
+\begin{document}
+
+\begin{abstract}
+Let $\sigma_n$ be the shift $x\mapsto x+1$ modulo $n$ on the vertices $0,1,\dots,n-1$ of the complete graph $K_n$, and
+partition the edges of $K_n$ into three graphs $F_0,F_1,F_2$ such that $\sigma_n$ maps $F_0$ to $F_1$ and $F_1$ to $F_2$. Sali,
+Simonyi and Tardos asked when the edges can be directed so that a transitive tournament arises and $\sigma_n$ still maps $F_0$
+to $F_1$ and $F_1$ to $F_2$ as directed graphs. For even $n$ many partitions have this property. For odd $n$ a computer search
+gave no example, and they conjectured that there is none, neither for three parts nor for any other number of parts. We show
+that both conjectures are false. For every odd multiple $n\ge141$ of $3$ we give a partition into three parts, written as a word
+with $(n-3)/2$ letters, and a linear order of the vertices, written as a word with $n$ letters, that directs the edges in the
+desired way. The proof can be checked by hand: four words that are read off the order have to be beginnings of the first word,
+and a table with $14$ more edges is the same for all $n$ up to shifts. For three parts and odd $n\le81$ a search with a SAT solver
+found no example. For five parts the question is open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection*{The question}
+
+Let $K_n$ be the complete graph with the vertices $0,1,\dots,n-1$, which we read modulo $n$. Let $\sigma_n$ be the shift
+$x\mapsto x+1$. It acts on vertices, on edges and on directed edges. A \emph{$\sigma_n$-partition} is a partition of the edge set
+of $K_n$ into three graphs $F_0,F_1,F_2$ with
+\[
+  \sigma_n(F_0)=F_1\quad\text{and}\quad\sigma_n(F_1)=F_2 .
+\]
+Then also $\sigma_n(F_2)=F_0$. Such partitions exist if and only if $n$ is a multiple of $3$.
+
+Now give every edge of $K_n$ a direction. The result is a \emph{transitive tournament} if there is a linear order of the
+vertices such that every edge points to the vertex that comes later. We write $\dF_j$ for the graph $F_j$ with these
+directions. Sali, Simonyi and Tardos \cite{SST} call a transitive tournament on the vertices of $K_n$ a \emph{transitive
+$\sigma_n$-orientation} of the partition if
+\begin{equation}\label{eq:def}
+  \sigma_n(\dF_0)=\dF_1\quad\text{and}\quad\sigma_n(\dF_1)=\dF_2 .
+\end{equation}
+So the tournament consists of a directed graph and two shifted copies of it. Nothing is required for the image of $\dF_2$. If
+the shift respected the directions of all edges, then $0,1,\dots,n-1$ would be a directed cycle.
+
+For any number $k>1$ of parts the definitions are similar. A $\sigma_n$-$k$-partition has parts $F_0,\dots,F_{k-1}$ with
+$\sigma_n(F_j)=F_{j+1}$ for $0\le j<k-1$, and in a transitive $\sigma_n$-orientation $\sigma_n(\dF_j)=\dF_{j+1}$ for the same
+numbers $j$.
+
+Figure~\ref{fig:six} shows an example with $n=6$ from \cite[Figure 1]{SST}. For $n=3$ there is none: each part is a
+single edge, and by \eqref{eq:def} the three edges would form a directed cycle.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=stealth]
+\foreach \s in {0,1,2} {
+  \begin{scope}[xshift=\s*4.7cm]
+    \foreach \v in {0,...,5} \node[circle,draw,inner sep=2pt] (n\s\v) at ({90-60*\v}:1.45) {$\v$};
+    \node at (0,-2.15) {$\dF_\s$};
+  \end{scope}
+}
+\foreach \a/\b in {0/1,0/2,0/3,4/3,5/3} \draw[->] (n0\a) -- (n0\b);
+\foreach \a/\b in {1/2,1/3,1/4,5/4,0/4} \draw[->] (n1\a) -- (n1\b);
+\foreach \a/\b in {2/3,2/4,2/5,0/5,1/5} \draw[->] (n2\a) -- (n2\b);
+\end{tikzpicture}
+\caption{The transitive tournament with the order $0,1,2,5,4,3$ of its vertices, divided into three parts. A turn of the circle by one place
+takes the first picture to the second one and the second one to the third one, with all directions. The next turn takes the third
+picture to the first one with all directions reversed.}
+\label{fig:six}
+\end{figure}
+
+\subsection*{What was known}
+
+For two parts every partition has a transitive $\sigma_n$-orientation. This is part of a theorem on self-complementary graphs by
+Sali and Simonyi \cite{SaSi}, for which Gy\'arf\'as \cite{Gy} gave a short proof.
+
+For three parts this is not so. A $\sigma_n$-partition is determined by its \emph{defining sequence} $a_1,a_2,\dots$, where $a_t$
+is the index of the part that contains the edge $\{0,t\}$, for $1\le t\le n/2$. The edge $\{x,x+t\}$ then lies in the part whose
+index is $x+a_t$ modulo $3$. The sequence \emph{jumps} at $t$ if $a_{t+1}$ is neither $a_t$ nor $a_t+1$ modulo $3$. If $n$ is
+even and the defining sequence never jumps, then there is a transitive $\sigma_n$-orientation \cite[Theorem 2]{SST}. In
+particular, for every even multiple $n$ of $3$ some partition has one. The orders that are used for this go up and down only once
+on the cycle $0,1,\dots,n-1$: they have one local minimum and one local maximum there. For odd $n$ no order of this kind
+works \cite[Proposition 2]{SST}. The paper \cite{SST} also contains a blow-up construction, examples with more complicated orders,
+and necessary conditions. All its examples have even $n$. A computer search for odd $n$ found nothing, and the paper ends with two
+conjectures.
+
+\begin{conjecture}[Sali, Simonyi and Tardos \cite{SST}]\label{conj:three}
+If $n$ is odd, then no $\sigma_n$-partition has a transitive $\sigma_n$-orientation.
+\end{conjecture}
+
+\begin{conjecture}[Sali, Simonyi and Tardos \cite{SST}]\label{conj:all}
+If $n$ is odd and $k>1$, then no $\sigma_n$-$k$-partition has a transitive $\sigma_n$-orientation.
+\end{conjecture}
+
+We found no later work on these conjectures.
+
+\subsection*{The result}
+
+\begin{theorem}\label{thm:main}
+For every odd multiple $n\ge141$ of $3$ there is a $\sigma_n$-partition that has a transitive $\sigma_n$-orientation.
+\end{theorem}
+
+So both conjectures are false, the second one for $k=3$. The partitions and the orders are written down in
+Section~\ref{sec:order}, and Section~\ref{sec:proof} has a proof that can be checked by hand. The orders have two local minima
+and two local maxima on the cycle $0,1,\dots,n-1$. By the result for one local maximum that was just quoted, this is the
+smallest possible number for odd $n$. The defining sequences do not jump.
+
+For three parts and $n=3$ or $n=9$ there is no transitive $\sigma_n$-orientation \cite[Proposition 3]{SST}. For the odd
+multiples of $3$ from $15$ to $81$ a search by computer found none (Section~\ref{sec:remarks}). We do not know the answer for those
+from $87$ to $135$. Conjecture~\ref{conj:all} remains open for every odd number $k\ge5$ of parts.
+
+\section{Edges that the shift reverses}
+
+From now on $n$ is an odd multiple of $3$, and $N=(n-1)/2$. Every edge of $K_n$ can be written in exactly one way as $\{x,x+t\}$
+with a vertex $x$ and $1\le t\le N$. We call $t$ the \emph{distance} of the edge.
+
+Let $w$ be a word with $N-1$ letters, each of them \word{L} or \word{R}. For $1\le t\le N$ let $L(t)$ be the number of letters
+\word{L} among the first $t-1$ letters of $w$. We define three graphs $F_0,F_1,F_2$ by
+\begin{equation}\label{eq:parts}
+  \{x,x+t\}\in F_j\quad\text{if}\quad j\equiv x+L(t)\pmod3 ,\qquad 1\le t\le N .
+\end{equation}
+This makes sense for vertices modulo $n$, because $n$ is a multiple of $3$. The three graphs form a $\sigma_n$-partition with the
+defining sequence $L(1),L(2),\dots,L(N)$ modulo $3$. The sequence begins with $0$, it goes up by one at every letter \word{L}
+and does not change at a letter \word{R}. So it never jumps.
+
+Now fix a linear order of the vertices, and let every edge point to its later vertex. We say that the shift \emph{reverses} the edge
+$\{x,y\}$ if $x$ comes before $y$ and $y+1$ comes before $x+1$, or if $y$ comes before $x$ and $x+1$ comes before $y+1$. Condition
+\eqref{eq:def} says that no edge of $F_0$ or $F_1$ is reversed. By \eqref{eq:parts} this means the following.
+
+\begin{lemma}\label{lem:class}
+The order gives a transitive $\sigma_n$-orientation of the partition \eqref{eq:parts} if and only if every reversed edge
+$\{x,x+t\}$ with $1\le t\le N$ satisfies
+\begin{equation}\label{eq:class}
+  x+L(t)\equiv2\pmod3 .
+\end{equation}
+\end{lemma}
+
+Let the \emph{height} $h(x)$ of a vertex $x$ be the number of vertices that come before it. The \emph{step} $x$ is the pair
+$(x,x+1)$. It goes \emph{up} if $h(x)<h(x+1)$, and otherwise it goes \emph{down}. Let $I(x)$ be the open interval between the numbers
+$h(x)$ and $h(x+1)$.
+
+\begin{lemma}\label{lem:steps}
+Let $x$ and $y$ be different vertices. If one of the steps $x$ and $y$ goes up and the other one down, then the edge $\{x,y\}$ is
+reversed if and only if $I(x)$ and $I(y)$ intersect. If both steps go up or both go down, then $\{x,y\}$ is reversed if and only if
+one of the intervals $I(x)$ and $I(y)$ contains the other one.
+\end{lemma}
+
+\begin{proof}
+First let the step $x$ go up and the step $y$ go down. If $h(x)>h(y)$, then $h(x+1)>h(x)>h(y)>h(y+1)$. In this case the edge is
+not reversed, and $I(y)$ lies below $I(x)$. If $h(x)<h(y)$, then the edge is reversed if and only if $h(y+1)<h(x+1)$. As
+$h(x)<h(y)$, this is exactly the condition for the intervals from $h(x)$ to $h(x+1)$ and from $h(y+1)$ to $h(y)$ to intersect.
+
+Now let both steps go up, and let $h(x)<h(y)$. The edge is reversed if and only if $h(y+1)<h(x+1)$, and this means that $I(x)$ contains
+$I(y)$. The interval $I(y)$ cannot contain $I(x)$. If both steps go down, turn the order upside down.
+\end{proof}
+
+\section{The partition and the order}\label{sec:order}
+
+Let $i\ge0$ be an integer and $n=141+6i$. These are all odd multiples of $3$ from $141$ on, and $N=70+3i$. We write words in groups
+of five letters. The spaces only make counting easier. An exponent means that a letter is repeated.
+
+\subsection*{The partition}
+We use the partition \eqref{eq:parts} for the word $w=V\,\word{R}^{3i}\,W$ with
+\begin{align*}
+  V&=\word{RLLRR LLRRR LLRLR LRRRR RLRLL RRRLL RRLLL},\\
+  W&=\word{RLLRL LLRLL LLLLR LRLLL LRRLL RRLRR LRRL}.
+\end{align*}
+They have $35$ and $34$ letters. So $w$ has $69+3i=N-1$ letters, as it should. For $n=141$ the defining sequence is
+\begin{center}
+\word{00122 20111 12001 12222 22001 22220 11120}\\
+\word{11200 12001 20120 01120 12220 11122 20001}.
+\end{center}
+
+\subsection*{The order}
+The four \emph{turning points}
+\[
+  0,\qquad P=33+3i,\qquad Q=48+3i,\qquad T=84+3i
+\]
+are multiples of $3$. They cut the cycle $0,1,\dots,n-1$ into four arcs, and the heights will go up or down on a whole arc:
+
+\begin{center}
+\begin{tabular}{cllc}
+\toprule
+arc & from, to & heights & number of vertices strictly inside\\
+\midrule
+$A$ & from $0$ to $P$ & go up & $32+3i$\\
+$B$ & from $P$ to $Q$ & go down & $14$\\
+$C$ & from $Q$ to $T$ & go up & $35$\\
+$D$ & from $T$ to $n=0$ & go down & $56+3i$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+To describe such an order it is enough to say for every place on which arc the vertex at this place lies. We do this with a word $S$
+of $n$ letters. The letters \word{0}, \word{P}, \word{Q}, \word{T} stand for the turning points, and a letter \word{A}, \word{B},
+\word{C} or \word{D} stands for a vertex strictly inside the arc. From the first place to the last one, the letters \word{A} are the
+vertices $1,2,3,\dots$, the letters \word{B} are $Q-1,Q-2,\dots$, the letters \word{C} are $Q+1,Q+2,\dots$, and the letters \word{D}
+are $n-1,n-2,\dots$. The word is
+\[
+  S=\word{0}\;X\;\word{A}^{3i}\;Y\;\word{Q}\;Z\;\word{P}\;\word{D}^{3i}\;U\;\word{T}
+\]
+with
+\begin{align*}
+  X&=\word{ADDAA DDAAA DDADA DAAAA ADADD AAADD AADDD},\\
+  Y&=\word{ADDAD DDADD DDDD},\\
+  Z&=\word{ADCBA DBDCC BDBDC CCBBA CBADC BDCAC ACCCB CBDBA CACCD BBACA CBD},\\
+  U&=\word{CCCDD CCDDD CCDCD DDDDC DCDCC DDDCC DDCCD}.
+\end{align*}
+These words have $35$, $14$, $53$ and $35$ letters. The letter \word{A} occurs $19$ times in $X$, $3$ times in $Y$ and $10$ times in
+$Z$. The letter \word{B} occurs $14$ times in $Z$. The letter \word{C} occurs $19$ times in $Z$ and $16$ times in $U$, and \word{D}
+occurs $16$, $11$, $10$ and $19$ times in $X$, $Y$, $Z$ and $U$. This agrees with the numbers in the table above, and the length of $S$
+is $n$. All letters \word{A} and \word{B} stand before \word{P}, and all letters \word{B} and \word{C} stand after \word{Q}. So the
+heights really go up and down as in the table.
+
+For $n=141$ the order begins with $0,1,140,139,2,3,138,137,4,5,6,136,\dots$, and the part from $Q$ to $P$ is
+\begin{equation}\label{eq:middle}
+\begin{gathered}
+  48,\quad 23, 113, 49, 47, 24,\quad 112, 46, 111, 50, 51,\quad 45, 110, 44, 109, 52,\\
+  53, 54, 43, 42, 25,\quad 55, 41, 26, 108, 56,\quad 40, 107, 57, 27, 58,\\
+  28, 59, 60, 61, 39,\quad 62, 38, 106, 37, 29,\quad 63, 30, 64, 65, 105,\\
+  36, 35, 31, 66, 32,\quad 67, 34, 104,\quad 33 .
+\end{gathered}
+\end{equation}
+The whole order for $n=141$ is in the ancillary file \file{order.json}. Figure~\ref{fig:heights} shows its heights.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.09cm,y=0.037cm]
+\draw (0,-7) -- (141,-7);
+\foreach \x/\name in {0/0,33/P,48/Q,84/T,141/n} { \draw (\x,-7) -- (\x,-11); \node[below] at (\x,-11) {$\name$}; }
+\draw[densely dotted] (0,50) -- (141,50);
+\draw[densely dotted] (0,104) -- (141,104);
+\node[right] at (141,50) {$h(Q)=50$};
+\node[right] at (141,104) {$h(P)=104$};
+\draw[very thin] plot[mark=*,mark size=0.55pt] coordinates {
+(0,0) (1,1) (2,4) (3,5) (4,8) (5,9) (6,10) (7,13) (8,15) (9,17) (10,18) (11,19) (12,20) (13,21) (14,23) (15,26)
+(16,27) (17,28) (18,31) (19,32) (20,36) (21,39) (22,43) (23,51) (24,55) (25,70) (26,73) (27,79) (28,81) (29,90)
+(30,92) (31,98) (32,100) (33,104) (34,102) (35,97) (36,96) (37,89) (38,87) (39,85) (40,76) (41,72) (42,69) (43,68)
+(44,63) (45,61) (46,57) (47,54) (48,50) (49,53) (50,59) (51,60) (52,65) (53,66) (54,67) (55,71) (56,75) (57,78)
+(58,80) (59,82) (60,83) (61,84) (62,86) (63,91) (64,93) (65,94) (66,99) (67,101) (68,105) (69,106) (70,107)
+(71,110) (72,111) (73,115) (74,116) (75,118) (76,124) (77,126) (78,128) (79,129) (80,133) (81,134) (82,137)
+(83,138) (84,140) (85,139) (86,136) (87,135) (88,132) (89,131) (90,130) (91,127) (92,125) (93,123) (94,122)
+(95,121) (96,120) (97,119) (98,117) (99,114) (100,113) (101,112) (102,109) (103,108) (104,103) (105,95) (106,88)
+(107,77) (108,74) (109,64) (110,62) (111,58) (112,56) (113,52) (114,49) (115,48) (116,47) (117,46) (118,45)
+(119,44) (120,42) (121,41) (122,40) (123,38) (124,37) (125,35) (126,34) (127,33) (128,30) (129,29) (130,25)
+(131,24) (132,22) (133,16) (134,14) (135,12) (136,11) (137,7) (138,6) (139,3) (140,2) (141,0)};
+\node at (12,36) {$A$};
+\node at (43,82) {$B$};
+\node at (60,97) {$C$};
+\node at (122,58) {$D$};
+\end{tikzpicture}
+\caption{The heights of the vertices for $n=141$. All four arcs pass through the heights between the dotted lines.}
+\label{fig:heights}
+\end{figure}
+
+\begin{theorem}\label{thm:explicit}
+Let $i\ge0$ and $n=141+6i$. The order $S$ gives a transitive $\sigma_n$-orientation of the $\sigma_n$-partition \eqref{eq:parts} for
+the word $w=V\,\word{R}^{3i}\,W$.
+\end{theorem}
+
+This contains Theorem~\ref{thm:main}.
+
+\section{Proof}\label{sec:proof}
+
+By Lemma~\ref{lem:class} we have to find all reversed edges and to show that they satisfy \eqref{eq:class}. From now on the two
+turning points at the ends of an arc belong to the arc.
+
+\subsection*{One step goes up and the other one down}
+
+Let $\{x,y\}$ be a reversed edge such that one of the steps $x$ and $y$ goes up and the other one down. By Lemma~\ref{lem:steps} the
+intervals $I(x)$ and $I(y)$ intersect. Choose a number $\ell$ in both of them that is not an integer. One of the steps lies on $A$ or
+$C$, and the other one on $B$ or $D$. The arcs $A$ and $B$ meet at $P$, the arcs $B$ and $C$ at $Q$, the arcs $C$ and $D$ at $T$, and
+the arcs $D$ and $A$ at $0$. So in each case the arcs of the two steps meet at one turning point $e$. The \emph{left} arc contains the
+vertices $e-1,e-2,\dots$, and the \emph{right} arc contains $e+1,e+2,\dots$. On both arcs the heights move away from $h(e)$ in the same
+direction until they pass the level $\ell$. Let $p$ vertices of the left arc and $q$ vertices of the right arc have heights strictly
+between $h(e)$ and $\ell$. These vertices are $e-1,\dots,e-p$ and $e+1,\dots,e+q$. So the steps that pass the level $\ell$ are $e-p-1$ and
+$e+q$, and our edge is $\{x,x+t\}$ with
+\begin{equation}\label{eq:pair}
+  x=e-p-1,\qquad t=p+q+1 .
+\end{equation}
+
+We define a word $w_e$ as follows. List the vertices of the two arcs in the order of the distance of their heights from $h(e)$, without
+$e$ itself, and stop before the other end of one of the arcs is reached. Write \word{L} for a vertex of the left arc and \word{R} for a
+vertex of the right arc. The first $p+q=t-1$ letters of $w_e$ belong to the vertices with heights between $h(e)$ and $\ell$, and $p$ of
+them are \word{L}.
+
+We claim that $w_0$, $w_P$, $w_Q$ and $w_T$ are beginnings of $w$. Then $t-1\le N-1$, so $t\le N$, and
+$p=L(t)$. Since $e$ is a multiple of $3$, we get $x+L(t)=e-1\equiv2\pmod3$, which is \eqref{eq:class}.
+
+To prove the claim we read the four words off $S$ and skip the letters that do not belong to the two arcs.
+\begin{itemize}
+\item For $e=0$ the two arcs are $D$ (left) and $A$ (right). We read $S$ from \word{0} forward to \word{P}, with \word{D} as
+\word{L} and \word{A} as \word{R}. The letters are $X\,\word{A}^{3i}\,Y$ and then
+\[
+  \word{ADADD DDAAD DAADA ADAAD}
+\]
+from $Z$. The word $X$ turns into $V$, and $Y$ together with these $20$ letters turns into $W$. So $w_0=w$.
+\item For $e=P$ the arcs are $A$ (left) and $B$ (right). We read $Z$ backward, with \word{A} as \word{L} and \word{B} as \word{R}. The
+letters
+\[
+  \word{BAABB AABBB AABAB ABBBB BABA}
+\]
+turn into the first $24$ letters of $V$.
+\item For $e=Q$ the arcs are $B$ (left) and $C$ (right). We read $Z$ forward, with \word{B} as \word{L} and \word{C} as \word{R}. The
+letters
+\[
+  \word{CBBCC BBCCC BBCBC BCCCC CBCBB CCCBB CCB}
+\]
+turn into the first $33$ letters of $V$.
+\item For $e=T$ the arcs are $C$ (left) and $D$ (right). We read $S$ from \word{T} backward to \word{Q}, with \word{C} as \word{L} and
+\word{D} as \word{R}. The word $U$, read backward, is
+\[
+  \word{DCCDD CCDDD CCDCD CDDDD DCDCC DDDCC DDCCC}
+\]
+and turns into $V$. Then $\word{D}^{3i}$ turns into $\word{R}^{3i}$. The letters
+\[
+  \word{DCCDC CCDCC CCCCD CDCCC CDDCC DDCD}
+\]
+from $Z$ turn into the first $29$ letters of $W$.
+\end{itemize}
+This proves the claim.
+
+\subsection*{Both steps go up or both go down}
+
+Two steps on the same arc have disjoint intervals and give no reversed edge. So by Lemma~\ref{lem:steps} it remains to look at pairs of
+steps on $A$ and $C$ and on $B$ and $D$ for which one interval contains the other one. This means that two consecutive vertices of one
+arc stand between two consecutive vertices of the other arc in the order. So if exactly $r\ge1$ vertices of one arc stand between two
+consecutive vertices of the other arc, then we get $r-1$ reversed edges, and there are no others.
+
+\emph{The arcs $A$ and $C$.} The arc $C$ begins at $Q$, and the arc $A$ ends at $P$. So we only have to look at the part of $S$ from
+\word{Q} to \word{P}. Without the letters \word{B} and \word{D} it is
+\[
+  \word{Q}\ \word{A}\ \word{C}\ \word{A}\ \word{CCCCC}\ \word{A}\ \word{C}\ \word{A}\ \word{CC}\ \word{A}\ \word{C}\ \word{A}\ \word{CCCC}\
+  \word{A}\ \word{C}\ \word{A}\ \word{CC}\ \word{A}\ \word{C}\ \word{A}\ \word{C}\ \word{P} .
+\]
+Between two consecutive vertices of $C$ there is never more than one vertex of $A$. Between two consecutive vertices of $A$ there are
+$5$, $2$, $4$ and $2$ vertices of $C$ in four cases, and at most one in all others. This gives $4+1+3+1=9$ reversed edges.
+
+\emph{The arcs $B$ and $D$.} The end points of $B$ are $P$ and $Q$. So again we only have to look at the part of $S$ from \word{Q}
+to \word{P}. Without the letters \word{A} and \word{C} it is
+\[
+  \word{Q}\ \word{D}\ \word{B}\ \word{D}\ \word{B}\ \word{D}\ \word{B}\ \word{D}\ \word{B}\ \word{D}\ \word{BBB}\ \word{D}\ \word{B}\ \word{D}\
+  \word{BB}\ \word{D}\ \word{B}\ \word{D}\ \word{BBB}\ \word{D}\ \word{P} .
+\]
+Between two consecutive vertices of $B$ there is never more than one vertex of $D$. Between two consecutive vertices of $D$ there are
+$3$, $2$ and $3$ vertices of $B$ in three cases, and at most one in all others. This gives $2+1+2=5$ reversed edges.
+
+For $n=141$ the numbers of these vertices can be read from \eqref{eq:middle}. For example, the vertices $50,51,52,53,54$ of $C$ stand
+between $24$ and $25$, and this gives the edges $\{24,50\}$, $\{24,51\}$, $\{24,52\}$ and $\{24,53\}$. Table~\ref{tab:edges} lists all
+$14$ edges $\{x,y\}$ with their distances $t=y-x$. The numbers $L(t)$ are found by counting letters in $w$, where $V$ contains $16$
+letters \word{L}. All numbers in the last row leave the remainder $2$ when divided by $3$. So \eqref{eq:class} holds.
+
+\begin{table}[ht]
+\centering
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{l*{9}{r}@{\hspace{14pt}}*{5}{r}}
+\toprule
+& \multicolumn{9}{c}{$x$ on $A$, $y$ on $C$} & \multicolumn{5}{c}{$x$ on $B$, $y$ on $D$}\\
+\midrule
+$x$ & 24 & 24 & 24 & 24 & 26 & 28 & 28 & 28 & 30 & 42 & 41 & 38 & 35 & 34\\
+$y$ & 50 & 51 & 52 & 53 & 56 & 59 & 60 & 61 & 64 & 108 & 108 & 106 & 104 & 104\\
+$t$ & 26 & 27 & 28 & 29 & 30 & 31 & 32 & 33 & 34 & 66 & 67 & 68 & 69 & 70\\
+$L(t)$ & 11 & 11 & 11 & 11 & 12 & 13 & 13 & 13 & 14 & 35 & 36 & 36 & 36 & 37\\
+$x+L(t)$ & 35 & 35 & 35 & 35 & 38 & 41 & 41 & 41 & 44 & 77 & 77 & 74 & 71 & 71\\
+\bottomrule
+\end{tabular}
+\caption{The $14$ reversed edges $\{x,y\}$ for $n=141$ whose two steps go in the same direction.}
+\label{tab:edges}
+\end{table}
+
+For $n=141+6i$ there are $3i$ more letters \word{A} before \word{Q} and $3i$ more letters \word{D} after \word{P}. So the vertices of
+$A$, $B$ and $C$ in \eqref{eq:middle} grow by $3i$, and those of $D$ grow by $6i$. In the first nine columns of the table $x$ and $y$
+grow by $3i$, and $t$ does not change. As $t\le34$, the number $L(t)$ depends only on $V$ and does not change either. In the last five
+columns $x$ grows by $3i$ and $y$ by $6i$, so $t$ grows by $3i$. We have $t\ge66$ for $n=141$, and the $3i$ new letters of $w$ stand
+after the first $35$ letters. They are \word{R}, so again the number of letters \word{L} before the place in question does not change. In
+all $14$ columns $x+L(t)$ grows by $3i$, and $t\le70+3i=N$. So \eqref{eq:class} still holds, and the proof is complete.
+\qed
+
+\section{Remarks}\label{sec:remarks}
+
+\subsection*{Where odd numbers make a difference}
+The following argument, which is another form of the proof of \cite[Proposition 2]{SST}, shows why one local maximum is not enough for
+odd $n$. Let $n=2N+1$ be a multiple of $3$, and suppose that an order gives a transitive $\sigma_n$-orientation of a
+$\sigma_n$-partition. All reversed edges lie in $F_2$. So for every $t$ with $1\le t\le N$ the reversed edges $\{x,x+t\}$ have all their
+$x$ in one class modulo $3$. Suppose that the heights have only one local minimum $e$ and only one local maximum on the cycle. Then
+\eqref{eq:pair} gives a reversed edge $\{x_t,x_t+t\}$ for every $t$ from $1$ to $n-1$, and $x_{t+1}$ is $x_t$ or $x_t-1$. For $t=N+1$ we
+can write this edge the other way around: it is $\{y,y+N\}$ with $y=x_{N+1}+N+1$. So $y$ and $x_N$ are in the same class modulo $3$, and
+$N+1$ is $0$ or $1$ modulo $3$. But $2N+1\equiv0$ means that $N+1\equiv2$.
+
+In the orders of Section~\ref{sec:order} no pair of arcs that meet at a turning point gets from the distance $N$ to the distance $N+1$,
+because one of the two arcs always ends before that. The price is that between the heights of $Q$ and $P$ two arcs go up and two go
+down, and the edges for two steps in the same direction have to fit as well. There are only $14$ of them, because in $Z$ the
+letters \word{A} and \word{C} alternate most of the time, and so do the letters \word{B} and \word{D}.
+
+\subsection*{How the orders were found}
+They were found by computer. For given turning points the statements that $x$ comes before $y$, for all pairs of vertices, and that the
+reversed edges $\{x,x+t\}$ have $x$ in a given class modulo $3$, for all $t$, are the variables of a propositional formula, and a SAT
+solver looks for a solution. We used CaDiCaL 3.0.0, a later version of the solver described in \cite{Bi}. The first solution had $n=243$
+and arcs with $60$, $24$, $60$ and $99$ steps. Shorter arcs then led to $n=141$ with $33$, $15$, $36$ and $57$ steps. This is the
+smallest example that we found, and we do not claim that it is the smallest one. After that we noticed that three more letters \word{A}
+before \word{Q} and three more letters \word{D} after \word{P} can be put in together, and this gave the infinite family.
+
+\subsection*{Small odd numbers}
+For $n=3$ and $n=9$ it is proved in \cite{SST} that there is no transitive $\sigma_n$-orientation. For the odd multiples of $3$ from $15$
+to $81$ we gave the same kind of formula to the solver, now without any assumption on the shape of the order, and the answer was that it
+has no solution. For every $n\le75$ the formula was written by at least two programs that had been made separately, and for $n=81$ only
+by one. The solver was always the same, and its answers were not checked by another program. For $n\le33$ a direct search
+without a SAT solver gave the same result. So this is the outcome of a computation and not a proof. The program \file{small\_n.py} in
+the ancillary files writes such a formula and runs the solver.
+
+\subsection*{Programs}
+The proof in Section~\ref{sec:proof} does not need a computer. Two programs in the ancillary files confirm the result. They need only
+Python and share no code. The program \file{verify.py} builds the partition and the order from the words $w$ and $S$ and compares the sets
+of directed edges in \eqref{eq:def}, for $n=141,147,153,159,201,321$. It also checks the four words and Table~\ref{tab:edges}. As a test it
+accepts examples with $n=6$, $12$ and $24$ from \cite{SST}, and it refuses the partition for $n=141$ after a change of any letter of
+$w$. The program \file{second\_check.py} starts from the list of the $141$ vertices and the defining sequence. It works with a table of
+all pairs of vertices, finds the partition again from the order alone, and continues up to $n=501$ by putting in six vertices at a
+time. If the vertices at any two neighboring places of the order for $n=141$ are exchanged, then it finds that no partition fits. It
+also goes through all orders for $n=6,9,12,15$. For $n=6$ exactly four of the nine partitions with $\{0,1\}$ in $F_0$ have a transitive
+$\sigma_n$-orientation, as stated in \cite{SST}, and for $n=9$ and $n=15$ there is none.
+
+\section{Open questions}
+
+What is the smallest odd $n$ for which some $\sigma_n$-partition has a transitive $\sigma_n$-orientation? By Theorem~\ref{thm:main} it is at
+most $141$, and if the search in Section~\ref{sec:remarks} is right, it is at least $87$.
+
+Is Conjecture~\ref{conj:all} true for any odd number $k\ge5$ of parts? This is open already for $k=5$.
+
+\subsection*{Acknowledgments}
+The proofs, the programs and the text were made with generative AI tools under the author's direction. The author takes full responsibility for the contents.
+
+\begin{thebibliography}{9}
+
+\bibitem{Bi}
+A. Biere, T. Faller, K. Fazekas, M. Fleury, N. Froleyks and F. Pollitt,
+CaDiCaL 2.0,
+in: \emph{Computer Aided Verification} (CAV 2024), Lecture Notes in Computer Science 14681, Springer, 2024, 133-152.
+\url{https://doi.org/10.1007/978-3-031-65627-9_7}
+
+\bibitem{Gy}
+A. Gy\'arf\'as,
+Transitive tournaments and self-complementary graphs,
+\emph{J. Graph Theory} 38 (2001), 111-112.
+\url{https://doi.org/10.1002/jgt.1027}
+
+\bibitem{SaSi}
+A. Sali and G. Simonyi,
+Orientations of self-complementary graphs and the relation of Sperner and Shannon capacities,
+\emph{European J. Combin.} 20 (1999), 93-99.
+\url{https://doi.org/10.1006/eujc.1998.0256}
+
+\bibitem{SST}
+A. Sali, G. Simonyi and G. Tardos,
+Partitioning transitive tournaments into isomorphic digraphs,
+\emph{Order} 38 (2021), 211-228.
+\url{https://doi.org/10.1007/s11083-020-09535-2}.
+Numbers of statements refer to version 1 of the preprint, \url{https://arxiv.org/abs/1806.00729}.
+
+\end{thebibliography}
+
+\end{document}
