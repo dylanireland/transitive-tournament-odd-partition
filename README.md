@@ -97,7 +97,7 @@ tests the two conditions game by game. It also checks the steps of the proof, an
 
 This shares no code with the first program. It starts from the plain list of the 141 teams, finds the colors again from
 the ranking alone, and goes on up to 501 teams. It also tries all rankings of 6, 9, 12 and 15 teams. Both programs read
-the file [order.json](order.json), which describes its own format. They run on GitHub after every change. The proof in
+the file [order.json](order.json), which describes its own format. The proof in
 the paper does not depend on them.
 
 ## What is known for small odd numbers
